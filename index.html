@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>职场进度与一键周报工作台 | Weekly Workbench</title>
+  <style>
+    :root {
+      --bg-cream: #FFF9F4;
+      --primary-coral: #F25C54;
+      --primary-coral-hover: #E04840;
+      --secondary-peach: #FDE8DF;
+      --accent-yellow: #FDE08D;
+      --text-dark: #1F1F1F;
+      --text-muted: #6B6560;
+      --card-bg: #FFFFFF;
+      --border-soft: #F3DFD6;
+      --shadow-card: 0 8px 24px rgba(242, 92, 84, 0.07);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(circle at 8% 12%, rgba(253, 232, 223, 0.85) 0%, transparent 32%),
+        radial-gradient(circle at 92% 85%, rgba(253, 224, 141, 0.35) 0%, transparent 30%);
+      color: var(--text-dark);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding: 28px 20px 48px;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .header-left .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 14px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--primary-coral);
+      background: #FFFDFB;
+      color: var(--primary-coral);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .header-left h1 {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text-dark);
+      display: inline-block;
+      position: relative;
+      z-index: 1;
+    }
+
+    .header-left h1 span {
+      color: var(--primary-coral);
+      position: relative;
+    }
+
+    .header-left h1 span::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 2px;
+      height: 10px;
+      background: var(--accent-yellow);
+      z-index: -1;
+      border-radius: 6px;
+    }
+
+    .header-left p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: 6px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--primary-coral);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(242, 92, 84, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-coral-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-soft {
+      background: var(--secondary-peach);
+      color: var(--primary-coral);
+    }
+
+    .btn-soft:hover {
+      background: #FAD8C9;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text-dark);
+      border: 1.5px solid var(--border-soft);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary-coral);
+      color: var(--primary-coral);
+    }
+
+    /* Stats Row */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(243, 223, 214, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-top: 2px;
+    }
+
+    .stat-value.coral {
+      color: var(--primary-coral);
+    }
+
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--secondary-peach);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    /* Main Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(243, 223, 214, 0.8);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary-coral);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Add Task Form */
+    .add-form {
+      background: #FFFBF8;
+      border: 1.5px dashed #F4C9BC;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .form-row.full {
+      grid-template-columns: 1fr;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-soft);
+      background: #fff;
+      font-size: 14px;
+      color: var(--text-dark);
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--primary-coral);
+    }
+
+    .form-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    input[type="range"] {
+      accent-color: var(--primary-coral);
+      cursor: pointer;
+    }
+
+    /* Filter Pills */
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border-soft);
+      background: #fff;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-pill.active {
+      background: var(--primary-coral);
+      color: #fff;
+      border-color: var(--primary-coral);
+    }
+
+    /* Task Cards */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task-card {
+      border: 1.5px solid #F6E7E0;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      background: #fff;
+      transition: all 0.18s ease;
+    }
+
+    .task-card:hover {
+      border-color: #F4B9AE;
+      box-shadow: 0 4px 14px rgba(242, 92, 84, 0.06);
+    }
+
+    .task-card.done {
+      background: #FCF9F7;
+      opacity: 0.85;
+    }
+
+    .task-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .task-check-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .task-checkbox {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary-coral);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .task-card.done .task-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-outcome {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    .tag-p0 {
+      background: #FFE4E2;
+      color: #D93830;
+    }
+
+    .tag-p1 {
+      background: #FFF3D1;
+      color: #A66E00;
+    }
+
+    .tag-p2 {
+      background: #F1EFEA;
+      color: #6B6560;
+    }
+
+    .tag-cat {
+      background: var(--secondary-peach);
+      color: var(--primary-coral);
+    }
+
+    .task-delete {
+      background: transparent;
+      border: none;
+      color: #B9ADA8;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .task-delete:hover {
+      background: #FFE8E6;
+      color: var(--primary-coral);
+    }
+
+    .task-progress-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #F3E5DE;
+    }
+
+    .progress-bar-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-slider {
+      flex: 1;
+    }
+
+    .progress-pct {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary-coral);
+      min-width: 38px;
+      text-align: right;
+    }
+
+    /* Report Panel */
+    .style-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .style-tab {
+      padding: 9px 8px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-soft);
+      background: #fff;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .style-tab.active {
+      background: var(--secondary-peach);
+      border-color: var(--primary-coral);
+      color: var(--primary-coral);
+    }
+
+    .next-week-box {
+      margin-bottom: 14px;
+    }
+
+    .next-week-box label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-dark);
+    }
+
+    .report-output {
+      width: 100%;
+      min-height: 350px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      background: #FFFDFB;
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      color: var(--text-dark);
+    }
+
+    .report-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .report-actions .btn-primary {
+      flex: 1;
+    }
+
+    .privacy-banner {
+      margin-top: 16px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: var(--secondary-peach);
+      color: #B4413B;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text-dark);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 960px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      .header-left h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="pill-tag">✨ 本地运行 · 隐私零上传 · <span id="weekLabel">本周工作台</span></div>
+        <h1>职场进度与<span>一键周报工作台</span></h1>
+        <p>日常随手记进度，周五一键生成结构化 Markdown 周报，告别“周报失忆症”</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-outline" id="exportJsonBtn" title="导出本地数据备份">📦 导出备份</button>
+        <label class="btn btn-outline" style="cursor:pointer;" title="导入JSON备份">
+          📥 导入备份
+          <input type="file" id="importJsonInput" accept=".json" style="display:none;" />
+        </label>
+        <button class="btn btn-soft" id="resetDemoBtn">🔄 恢复示例</button>
+      </div>
+    </header>
+
+    <!-- Stats -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">本周任务总数</div>
+          <div class="stat-value" id="statTotal">0</div>
+        </div>
+        <div class="stat-icon">📋</div>
+      </div>
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">已完成事项</div>
+          <div class="stat-value coral" id="statDone">0</div>
+        </div>
+        <div class="stat-icon">✅</div>
+      </div>
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">平均推进进度</div>
+          <div class="stat-value" id="statAvg">0%</div>
+        </div>
+        <div class="stat-icon">📈</div>
+      </div>
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">P0 核心重点</div>
+          <div class="stat-value coral" id="statP0">0</div>
+        </div>
+        <div class="stat-icon">🔥</div>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="main-grid">
+      <!-- Left: Task Board -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="badge-num">01</span>
+            本周任务进度看板
+          </div>
+          <div class="filters" id="filterGroup" style="margin-bottom:0;">
+            <button class="filter-pill active" data-filter="all">全部</button>
+            <button class="filter-pill" data-filter="doing">进行中</button>
+            <button class="filter-pill" data-filter="done">已完成</button>
+          </div>
+        </div>
+
+        <!-- Add Form -->
+        <form class="add-form" id="addTaskForm">
+          <div class="form-row full">
+            <input type="text" id="taskTitle" placeholder="输入本周任务，例如：完成 Q4 渠道投放复盘报告与预算建议" required />
+          </div>
+          <div class="form-row">
+            <select id="taskCategory">
+              <option value="核心项目">📌 核心项目</option>
+              <option value="日常交付">⚡ 日常交付</option>
+              <option value="跨部门协作">🤝 跨部门协作</option>
+              <option value="个人成长">🌱 个人成长</option>
+            </select>
+            <select id="taskPriority">
+              <option value="P0">🔥 P0 紧急重要</option>
+              <option value="P1" selected>⭐ P1 重点推进</option>
+              <option value="P2">📎 P2 常规事项</option>
+            </select>
+          </div>
+          <div class="form-row full">
+            <input type="text" id="taskOutcome" placeholder="关键产出/量化结果（选填），例如：沉淀标准化模板，审批耗时缩短 40%" />
+          </div>
+          <div class="form-footer">
+            <div class="range-wrap">
+              <span>初始进度：</span>
+              <input type="range" id="taskProgress" min="0" max="100" step="10" value="30" />
+              <strong id="taskProgressVal" style="color:var(--primary-coral);min-width:36px;">30%</strong>
+            </div>
+            <button type="submit" class="btn btn-primary">＋ 添加到本周看板</button>
+          </div>
+        </form>
+
+        <!-- Task List -->
+        <div class="task-list" id="taskList"></div>
+      </section>
+
+      <!-- Right: Report Generator -->
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="badge-num">02</span>
+            一键生成 Markdown 周报
+          </div>
+        </div>
+
+        <div class="style-tabs" id="styleTabs">
+          <button class="style-tab active" data-style="upward">🚀 向上汇报版</button>
+          <button class="style-tab" data-style="concise">⚡ 精简清单版</button>
+          <button class="style-tab" data-style="review">🔍 详细复盘版</button>
+        </div>
+
+        <div class="next-week-box">
+          <label for="nextWeekInput">下周重点计划（每行一条，自动写入周报）：</label>
+          <textarea id="nextWeekInput" rows="3" placeholder="例如：&#10;1. 启动新版本核心指标监控看板搭建&#10;2. 完成团队 AI 提效工作流内部分享"></textarea>
+        </div>
+
+        <textarea class="report-output" id="reportOutput" spellcheck="false"></textarea>
+
+        <div class="report-actions">
+          <button class="btn btn-primary" id="copyReportBtn">📋 一键复制 Markdown 周报</button>
+          <button class="btn btn-outline" id="downloadMdBtn">⬇️ 导出 .md</button>
+        </div>
+
+        <div class="privacy-banner">
+          🔒 100% 纯本地运行：所有任务与周报数据仅保存在当前浏览器 localStorage，断网可用、绝不上传服务器。
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">已复制到剪贴板</div>
+
+  <script>
+    const STORAGE_KEY = 'weekly_workbench_tasks_v1';
+    const NEXT_WEEK_KEY = 'weekly_workbench_next_week_v1';
+
+    const DEMO_TASKS = [
+      {
+        id: 'demo-1',
+        title: '完成 Q4 核心业务数据复盘与增长策略提案',
+        category: '核心项目',
+        priority: 'P0',
+        progress: 100,
+        done: true,
+        outcome: '识别 3 个高转化流量入口，预计下季度线索成本降低 18%，方案已获业务负责人确认'
+      },
+      {
+        id: 'demo-2',
+        title: '搭建部门会议纪要自动归档 AI Workflow',
+        category: '日常交付',
+        priority: 'P0',
+        progress: 100,
+        done: true,
+        outcome: '跑通“语音草稿 → 结论提取 → 多维表格待办写入”流水线，单次会议整理耗时从 40 分钟降至 5 分钟'
+      },
+      {
+        id: 'demo-3',
+        title: '联合产研推进新版用户引导页改版联调',
+        category: '跨部门协作',
+        priority: 'P1',
+        progress: 70,
+        done: false,
+        outcome: '已完成视觉稿评审与埋点方案对齐，预计下周二提测上线'
+      },
+      {
+        id: 'demo-4',
+        title: '整理并封装 5 个高频职场 AI Skills 配置模板',
+        category: '个人成长',
+        priority: 'P2',
+        progress: 50,
+        done: false,
+        outcome: '已完成周报润色与竞品拆解两个 Skill 的实测调优，沉淀复用规范'
+      }
+    ];
+
+    const DEMO_NEXT_WEEK = `1. 跟进新版用户引导页提测与 A/B 测试数据回收\n2. 完成剩余 3 个职场 AI Skills 封装并在组内同步分享\n3. 准备月度经营复盘材料，提前对齐关键指标口径`;
+
+    let tasks = [];
+    let currentFilter = 'all';
+    let currentStyle = 'upward';
+
+    // Elements
+    const taskListEl = document.getElementById('taskList');
+    const reportOutputEl = document.getElementById('reportOutput');
+    const nextWeekInputEl = document.getElementById('nextWeekInput');
+    const addTaskForm = document.getElementById('addTaskForm');
+    const taskProgressInput = document.getElementById('taskProgress');
+    const taskProgressVal = document.getElementById('taskProgressVal');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    function getWeekRangeLabel() {
+      const now = new Date();
+      const day = now.getDay() || 7;
+      const mon = new Date(now);
+      mon.setDate(now.getDate() - day + 1);
+      const fri = new Date(mon);
+      fri.setDate(mon.getDate() + 4);
+      const fmt = d => `${d.getMonth() + 1}.${d.getDate()}`;
+      return `${now.getFullYear()} 年 ${fmt(mon)} - ${fmt(fri)}`;
+    }
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        tasks = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(DEMO_TASKS));
+        const savedNext = localStorage.getItem(NEXT_WEEK_KEY);
+        nextWeekInputEl.value = savedNext !== null ? savedNext : DEMO_NEXT_WEEK;
+      } catch (e) {
+        tasks = JSON.parse(JSON.stringify(DEMO_TASKS));
+        nextWeekInputEl.value = DEMO_NEXT_WEEK;
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      localStorage.setItem(NEXT_WEEK_KEY, nextWeekInputEl.value);
+    }
+
+    function updateStats() {
+      const total = tasks.length;
+      const done = tasks.filter(t => t.done).length;
+      const avg = total ? Math.round(tasks.reduce((acc, t) => acc + Number(t.progress), 0) / total) : 0;
+      const p0 = tasks.filter(t => t.priority === 'P0').length;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statDone').textContent = done;
+      document.getElementById('statAvg').textContent = avg + '%';
+      document.getElementById('statP0').textContent = p0;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderTasks() {
+      const filtered = tasks.filter(t => {
+        if (currentFilter === 'doing') return !t.done;
+        if (currentFilter === 'done') return t.done;
+        return true;
+      });
+
+      if (!filtered.length) {
+        taskListEl.innerHTML = `<div class="empty-state">✨ 当前筛选下暂无任务，在上方添加一条本周工作吧～</div>`;
+        return;
+      }
+
+      taskListEl.innerHTML = filtered.map(task => {
+        const priClass = task.priority === 'P0' ? 'tag-p0' : task.priority === 'P1' ? 'tag-p1' : 'tag-p2';
+        return `
+          <div class="task-card ${task.done ? 'done' : ''}" data-id="${task.id}">
+            <div class="task-top">
+              <div class="task-check-wrap">
+                <input type="checkbox" class="task-checkbox" ${task.done ? 'checked' : ''} onchange="toggleDone('${task.id}')" />
+                <div>
+                  <div class="task-title">${escapeHtml(task.title)}</div>
+                  ${task.outcome ? `<div class="task-outcome">💡 ${escapeHtml(task.outcome)}</div>` : ''}
+                  <div class="task-meta">
+                    <span class="tag ${priClass}">${task.priority}</span>
+                    <span class="tag tag-cat">${escapeHtml(task.category)}</span>
+                  </div>
+                </div>
+              </div>
+              <button class="task-delete" title="删除任务" onclick="deleteTask('${task.id}')">✕</button>
+            </div>
+            <div class="task-progress-row">
+              <div class="progress-bar-wrap">
+                <input type="range" class="progress-slider" min="0" max="100" step="10" value="${task.progress}" oninput="updateProgress('${task.id}', this.value)" />
+                <span class="progress-pct">${task.progress}%</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function generateReport() {
+      const weekStr = getWeekRangeLabel();
+      const completed = tasks.filter(t => t.done || Number(t.progress) === 100);
+      const ongoing = tasks.filter(t => !t.done && Number(t.progress) < 100);
+      const nextWeekLines = nextWeekInputEl.value.trim();
+
+      let md = '';
+
+      if (currentStyle === 'upward') {
+        md += `# 本周工作汇报（${weekStr}）\n\n`;
+        md += `## 一、核心成果与关键产出\n`;
+        if (completed.length) {
+          completed.forEach((t, i) => {
+            md += `${i + 1}. **[${t.category} | ${t.priority}] ${t.title}**（已完成）\n`;
+            if (t.outcome) md += `   - 关键结果：${t.outcome}\n`;
+          });
+        } else {
+          md += `- 本周重点事项均在稳步推进中（见下节进度）。\n`;
+        }
+
+        md += `\n## 二、重点推进中事项\n`;
+        if (ongoing.length) {
+          ongoing.forEach((t, i) => {
+            md += `${i + 1}. **[${t.category} | 进度 ${t.progress}%] ${t.title}**\n`;
+            if (t.outcome) md += `   - 当前进展：${t.outcome}\n`;
+          });
+        } else {
+          md += `- 本周计划事项已全部闭环。\n`;
+        }
+
+        md += `\n## 三、下周核心计划\n`;
+        md += nextWeekLines ? `${nextWeekLines}\n` : `- 持续跟进核心项目节点与数据复盘。\n`;
+      } else if (currentStyle === 'concise') {
+        md += `### 周报速览（${weekStr}）\n\n`;
+        md += `**✅ 本周已完成（${completed.length} 项）**\n`;
+        completed.forEach(t => {
+          md += `- [${t.priority}] ${t.title}${t.outcome ? `（${t.outcome}）` : ''}\n`;
+        });
+        if (!completed.length) md += `- 暂无\n`;
+
+        md += `\n**⏳ 推进中（${ongoing.length} 项）**\n`;
+        ongoing.forEach(t => {
+          md += `- [${t.progress}%] ${t.title}${t.outcome ? `：${t.outcome}` : ''}\n`;
+        });
+        if (!ongoing.length) md += `- 暂无\n`;
+
+        if (nextWeekLines) {
+          md += `\n**📅 下周计划**\n${nextWeekLines}\n`;
+        }
+      } else {
+        const avg = tasks.length ? Math.round(tasks.reduce((a, b) => a + Number(b.progress), 0) / tasks.length) : 0;
+        md += `# 个人周度工作复盘（${weekStr}）\n\n`;
+        md += `> 本周共推进 **${tasks.length}** 项任务，已完成 **${completed.length}** 项，整体完成率 **${avg}%**。\n\n`;
+
+        const categories = [...new Set(tasks.map(t => t.category))];
+        md += `## 一、按模块工作进展\n`;
+        categories.forEach(cat => {
+          md += `\n### ${cat}\n`;
+          tasks.filter(t => t.category === cat).forEach(t => {
+            const status = t.done ? '✅ 已完成' : `🔄 进行中 ${t.progress}%`;
+            md += `- **${t.title}**（${t.priority} · ${status}）\n`;
+            if (t.outcome) md += `  - 产出与复盘：${t.outcome}\n`;
+          });
+        });
+
+        md += `\n## 二、下周行动清单与优化点\n`;
+        md += nextWeekLines ? `${nextWeekLines}\n` : `- 聚焦 P0 核心产出，减少低价值事务切换。\n`;
+      }
+
+      reportOutputEl.value = md;
+    }
+
+    function renderAll() {
+      updateStats();
+      renderTasks();
+      generateReport();
+      saveData();
+    }
+
+    // Global handlers for inline events
+    window.toggleDone = function (id) {
+      const t = tasks.find(item => item.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      t.progress = t.done ? 100 : (t.progress === 100 ? 50 : t.progress);
+      renderAll();
+    };
+
+    window.updateProgress = function (id, val) {
+      const t = tasks.find(item => item.id === id);
+      if (!t) return;
+      t.progress = Number(val);
+      t.done = t.progress === 100;
+      renderAll();
+    };
+
+    window.deleteTask = function (id) {
+      tasks = tasks.filter(item => item.id !== id);
+      renderAll();
+      showToast('已移除该任务');
+    };
+
+    // Event Listeners
+    taskProgressInput.addEventListener('input', () => {
+      taskProgressVal.textContent = taskProgressInput.value + '%';
+    });
+
+    addTaskForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('taskTitle').value.trim();
+      if (!title) return;
+      const progress = Number(taskProgressInput.value);
+      tasks.unshift({
+        id: 'task-' + Date.now(),
+        title,
+        category: document.getElementById('taskCategory').value,
+        priority: document.getElementById('taskPriority').value,
+        progress,
+        done: progress === 100,
+        outcome: document.getElementById('taskOutcome').value.trim()
+      });
+      addTaskForm.reset();
+      taskProgressInput.value = 30;
+      taskProgressVal.textContent = '30%';
+      renderAll();
+      showToast('已添加到本周看板');
+    });
+
+    document.getElementById('filterGroup').addEventListener('click', e => {
+      const btn = e.target.closest('.filter-pill');
+      if (!btn) return;
+      document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      renderTasks();
+    });
+
+    document.getElementById('styleTabs').addEventListener('click', e => {
+      const btn = e.target.closest('.style-tab');
+      if (!btn) return;
+      document.querySelectorAll('.style-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentStyle = btn.dataset.style;
+      generateReport();
+    });
+
+    nextWeekInputEl.addEventListener('input', () => {
+      saveData();
+      generateReport();
+    });
+
+    document.getElementById('copyReportBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(reportOutputEl.value);
+        showToast('🎉 周报 Markdown 已复制，直接粘贴即可！');
+      } catch (err) {
+        reportOutputEl.select();
+        document.execCommand('copy');
+        showToast('🎉 周报 Markdown 已复制！');
+      }
+    });
+
+    document.getElementById('downloadMdBtn').addEventListener('click', () => {
+      const blob = new Blob([reportOutputEl.value], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `周报_${new Date().toISOString().slice(0, 10)}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出 Markdown 周报文件');
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        tasks,
+        nextWeek: nextWeekInputEl.value
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `weekly_workbench_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出 JSON 本地备份');
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data.tasks)) {
+            tasks = data.tasks;
+            if (typeof data.nextWeek === 'string') nextWeekInputEl.value = data.nextWeek;
+            renderAll();
+            showToast('备份导入成功！');
+          } else {
+            showToast('备份文件格式不正确');
+          }
+        } catch {
+          showToast('解析 JSON 备份失败');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      tasks = JSON.parse(JSON.stringify(DEMO_TASKS));
+      nextWeekInputEl.value = DEMO_NEXT_WEEK;
+      renderAll();
+      showToast('已恢复默认职场示例数据');
+    });
+
+    // Init
+    document.getElementById('weekLabel').textContent = getWeekRangeLabel();
+    loadData();
+    renderAll();
+  </script>
+</body>
+</html>
